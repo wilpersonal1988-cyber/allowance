@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Allowance">
+<meta name="theme-color" content="#f4f1ea">
+<title>Allowance</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --card: #ffffff;
+    --ink: #1f1b16;
+    --ink-soft: #6b6258;
+    --line: #e6e0d4;
+    --accent: #2f6f4e;
+    --accent-soft: #e3efe7;
+    --warn: #b3261e;
+    --warn-soft: #fdecea;
+    --radius: 14px;
+    --pad: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  body {
+    min-height: 100vh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px var(--pad) 40px;
+  }
+  .hidden { display: none !important; }
+
+  /* -------- Lock view -------- */
+  .lock {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .lock .logo {
+    width: 72px; height: 72px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .lock h1 {
+    font-size: 28px;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .lock p {
+    color: var(--ink-soft);
+    margin: 0 0 28px;
+    max-width: 320px;
+  }
+  .role-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+  }
+  .role-btn {
+    width: 100%;
+    padding: 18px 20px;
+    font-size: 17px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .role-btn:active { transform: scale(0.99); }
+  .role-btn .ico {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .role-btn .lbl { display: flex; flex-direction: column; }
+  .role-btn .lbl strong { font-size: 17px; font-weight: 600; }
+  .role-btn .lbl small { color: var(--ink-soft); font-size: 13px; }
+  .role-btn.parent { border-color: var(--ink); }
+  .role-btn.parent .ico { background: #efe9dc; color: var(--ink); }
+
+  /* PIN sub-screen */
+  .pin-screen {
+    min-height: 60vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .pin-screen h2 { margin: 0 0 6px; font-size: 22px; }
+  .pin-screen p  { color: var(--ink-soft); margin: 0 0 22px; }
+  .pin-input {
+    width: 200px;
+    padding: 14px 16px;
+    font-size: 22px;
+    text-align: center;
+    letter-spacing: 0.4em;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--ink);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .pin-input:focus { border-color: var(--accent); }
+  .pin-row { display: flex; gap: 8px; margin-top: 14px; justify-content: center; }
+  .msg { margin-top: 14px; min-height: 1.3em; font-size: 14px; }
+  .msg.err { color: var(--warn); }
+  .msg.ok  { color: var(--accent); }
+  .back-link {
+    margin-top: 18px;
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* -------- Daughter view (kid-friendly) -------- */
+  body.role-kid {
+    --bg: #eaf6ee;
+    --card: #ffffff;
+    --ink: #163326;
+    --ink-soft: #557063;
+    --line: #cfe3d6;
+    --accent: #1f7a4d;
+    --accent-soft: #d4ecde;
+    --radius: 18px;
+  }
+  body.role-kid { font-size: 18px; }
+  .kid .topbar { padding-top: 8px; }
+  .kid .balance-card {
+    padding: 28px 22px;
+    text-align: center;
+    background: linear-gradient(180deg, #ffffff 0%, #f3faf5 100%);
+  }
+  .kid .balance-amount {
+    font-size: 64px;
+    font-weight: 700;
+    margin-top: 8px;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .kid .balance-label {
+    font-size: 15px;
+    letter-spacing: 0.08em;
+  }
+  .kid .balance-count {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  .kid .entry {
+    padding: 16px 18px;
+    border-radius: var(--radius);
+  }
+  .kid .entry .amt {
+    font-size: 22px;
+    min-width: 90px;
+  }
+  .kid .entry .note { font-size: 17px; }
+  .kid .entry .when { font-size: 13px; }
+  .kid .history h2 {
+    font-size: 14px;
+    margin-top: 22px;
+  }
+  .kid .empty {
+    padding: 32px;
+    font-size: 16px;
+  }
+  .kid .cheer {
+    text-align: center;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 16px;
+    margin: 6px 0 14px;
+  }
+
+  /* -------- Parent view (functional) -------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .topbar .title { font-weight: 600; }
+  .btn-lock {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+
+  .balance-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .balance-label {
+    color: var(--ink-soft);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .balance-amount {
+    font-size: 40px;
+    font-weight: 600;
+    margin-top: 4px;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .balance-count {
+    color: var(--ink-soft);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .add-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: var(--pad);
+    margin-bottom: 16px;
+  }
+  .add-card h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .field { display: block; margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .add-row { display: flex; gap: 8px; }
+  .add-row .field { flex: 1; }
+  .add-row button { align-self: end; }
+
+  button {
+    font: inherit;
+    padding: 12px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:disabled { opacity: 0.5; }
+
+  .history h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 18px 0 10px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .empty {
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+  .entry {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .entry .amt {
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    min-width: 70px;
+  }
+  .entry .body { flex: 1; min-width: 0; }
+  .entry .note {
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+  .entry .when {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body class="role-parent">
+
+<div class="app">
+
+  <!-- ============== LOCK / ROLE PICKER ============== -->
+  <section id="view-roles" class="lock">
+    <div class="logo">$</div>
+    <h1>Allowance</h1>
+    <p>Who's using this phone?</p>
+    <div class="role-choices">
+      <button id="role-kid-btn" class="role-btn kid-btn" type="button">
+        <span class="ico">★</span>
+        <span class="lbl">
+          <strong>View my money</strong>
+          <small>For kids — see your balance</small>
+        </span>
+      </button>
+      <button id="role-parent-btn" class="role-btn parent" type="button">
+        <span class="ico">🔒</span>
+        <span class="lbl">
+          <strong>Parent</strong>
+          <small>Add credits — PIN required</small>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============== PIN ENTRY (parent only) ============== -->
+  <section id="view-pin" class="pin-screen hidden">
+    <h2 id="pin-title">Enter PIN</h2>
+    <p id="pin-sub">Type the parent PIN to continue.</p>
+    <input id="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">
+    <div class="pin-row">
+      <button id="unlock-btn" class="btn-primary" type="button">Unlock</button>
+    </div>
+    <div id="pin-msg" class="msg" aria-live="polite"></div>
+    <button id="back-to-roles" class="back-link" type="button">← Back</button>
+  </section>
+
+  <!-- ============== KID VIEW (read-only) ============== -->
+  <section id="view-kid" class="kid hidden">
+    <div class="topbar">
+      <div class="title">My Money</div>
+      <button id="kid-lock-btn" class="btn-lock" type="button">Done</button>
+    </div>
+
+    <div class="balance-card">
+      <div class="balance-label">Total earned</div>
+      <div id="kid-balance" class="balance-amount">$0.00</div>
+      <div id="kid-balance-count" class="balance-count">0 entries</div>
+    </div>
+
+    <div id="kid-cheer" class="cheer hidden"></div>
+
+    <div class="history">
+      <h2>History</h2>
+      <div id="kid-history-list"></div>
+    </div>
+  </section>
+
+  <!-- ============== PARENT VIEW ============== -->
+  <section id="view-parent" class="hidden">
+    <div class="topbar">
+      <div class="title">Allowance · Parent</div>
+      <button id="parent-lock-btn" class="btn-lock" type="button">Lock</button>
+    </div>
+
+    <div class="balance-card">
+      <div class="balance-label">Total Earned</div>
+      <div id="parent-balance" class="balance-amount">$0.00</div>
+      <div id="parent-balance-count" class="balance-count">0 entries</div>
+    </div>
+
+    <form id="add-form" class="add-card" autocomplete="off">
+      <h2>Add credit</h2>
+      <div class="add-row">
+        <div class="field" style="flex: 0 0 130px;">
+          <label for="amount">Amount (AUD)</label>
+          <input id="amount" name="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="10.00" required>
+        </div>
+        <div class="field">
+          <label for="note">Reason</label>
+          <input id="note" name="note" type="text" maxlength="200" placeholder="Looked after sister" required>
+        </div>
+      </div>
+      <button id="add-btn" class="btn-primary" type="submit">Add</button>
+      <div id="add-msg" class="msg" aria-live="polite"></div>
+    </form>
+
+    <div class="history">
+      <h2>History</h2>
+      <div id="parent-history-list"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+
+// --- Constants -------------------------------------------------------------
+const STORAGE_KEY = "allowance.v1";
+const PIN_SALT    = "allowance-tracker-v1::";
+const MAX_ATTEMPTS = 3;
+const LOCKOUT_MS   = 30 * 1000;
+
+// --- Storage ---------------------------------------------------------------
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { pinHash: null, entries: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      pinHash: typeof parsed.pinHash === "string" ? parsed.pinHash : null,
+      entries: Array.isArray(parsed.entries) ? parsed.entries : []
+    };
+  } catch (_) {
+    return { pinHash: null, entries: [] };
+  }
+}
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// --- Crypto (PIN hashing) --------------------------------------------------
+async function hashPin(pin) {
+  const enc = new TextEncoder().encode(PIN_SALT + pin);
+  const buf = await crypto.subtle.digest("SHA-256", enc);
+  return Array.from(new Uint8Array(buf))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// --- Currency & date formatting --------------------------------------------
+function fmtAUD(n) {
+  return "$" + Number(n).toLocaleString("en-AU", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+function fmtDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleString("en-AU", {
+    year: "numeric", month: "short", day: "2-digit",
+    hour: "2-digit", minute: "2-digit"
+  });
+}
+
+// --- View helpers ----------------------------------------------------------
+const $ = sel => document.querySelector(sel);
+const roleRolesView = $("#view-roles");
+const rolePinView   = $("#view-pin");
+const roleKidView   = $("#view-kid");
+const roleParentView = $("#view-parent");
+
+const pinInput = $("#pin");
+const pinMsg   = $("#pin-msg");
+const unlockBtn = $("#unlock-btn");
+const pinTitle  = $("#pin-title");
+const pinSub    = $("#pin-sub");
+
+function showView(name) {
+  roleRolesView.classList.toggle("hidden", name !== "roles");
+  rolePinView.classList.toggle("hidden",   name !== "pin");
+  roleKidView.classList.toggle("hidden",   name !== "kid");
+  roleParentView.classList.toggle("hidden", name !== "parent");
+  document.body.classList.toggle("role-kid", name === "kid");
+}
+function showRoles() {
+  pinInput.value = "";
+  pinMsg.textContent = "";
+  pinMsg.className = "msg";
+  showView("roles");
+}
+function showPinScreen() {
+  const s = loadState();
+  if (!s.pinHash) {
+    pinTitle.textContent = "Set a PIN";
+    pinSub.textContent = "Choose a 4–8 digit PIN. You'll use this to add credits.";
+  } else {
+    pinTitle.textContent = "Enter PIN";
+    pinSub.textContent = "Type the parent PIN to continue.";
+  }
+  pinInput.value = "";
+  pinMsg.textContent = "";
+  pinMsg.className = "msg";
+  unlockBtn.disabled = false;
+  pinInput.disabled = false;
+  showView("pin");
+  pinInput.focus();
+}
+function showKid() {
+  showView("kid");
+  renderKid();
+}
+function showParent() {
+  showView("parent");
+  renderParent();
+  $("#amount").focus();
+}
+
+// --- Shared rendering ------------------------------------------------------
+function totalOf(entries) {
+  return entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+}
+function renderHistoryList(targetEl, entries) {
+  targetEl.innerHTML = "";
+  if (entries.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No entries yet.";
+    targetEl.appendChild(empty);
+    return;
+  }
+  const items = entries.slice().sort((a, b) => (b.ts || "").localeCompare(a.ts || ""));
+  for (const e of items) {
+    const row = document.createElement("div");
+    row.className = "entry";
+
+    const amt = document.createElement("div");
+    amt.className = "amt";
+    amt.textContent = fmtAUD(Number(e.amount) || 0);
+
+    const body = document.createElement("div");
+    body.className = "body";
+
+    const note = document.createElement("div");
+    note.className = "note";
+    note.textContent = e.note || "(no note)";
+
+    const when = document.createElement("div");
+    when.className = "when";
+    when.textContent = fmtDate(e.ts);
+
+    body.appendChild(note);
+    body.appendChild(when);
+    row.appendChild(amt);
+    row.appendChild(body);
+    targetEl.appendChild(row);
+  }
+}
+function renderKid() {
+  const s = loadState();
+  const total = totalOf(s.entries);
+  $("#kid-balance").textContent = fmtAUD(total);
+  $("#kid-balance-count").textContent =
+    s.entries.length + (s.entries.length === 1 ? " entry" : " entries");
+  renderHistoryList($("#kid-history-list"), s.entries);
+
+  // Friendly little cheer line — only shown when there's at least one entry
+  const cheer = $("#kid-cheer");
+  if (s.entries.length === 0) {
+    cheer.classList.add("hidden");
+  } else {
+    cheer.classList.remove("hidden");
+    if (total >= 100)      cheer.textContent = "Wow — over $100 earned!";
+    else if (total >= 50)  cheer.textContent = "Halfway to $100 — great work!";
+    else if (total >= 20)  cheer.textContent = "Keep it up!";
+    else                   cheer.textContent = "Nice start!";
+  }
+}
+function renderParent() {
+  const s = loadState();
+  const total = totalOf(s.entries);
+  $("#parent-balance").textContent = fmtAUD(total);
+  $("#parent-balance-count").textContent =
+    s.entries.length + (s.entries.length === 1 ? " entry" : " entries");
+  renderHistoryList($("#parent-history-list"), s.entries);
+}
+
+// --- PIN flow --------------------------------------------------------------
+let attempts = 0;
+let lockoutUntil = 0;
+let lockoutTimer = null;
+
+function startLockout() {
+  lockoutUntil = Date.now() + LOCKOUT_MS;
+  pinInput.disabled = true;
+  unlockBtn.disabled = true;
+  const tick = () => {
+    const ms = lockoutUntil - Date.now();
+    if (ms <= 0) {
+      attempts = 0;
+      pinInput.disabled = false;
+      unlockBtn.disabled = false;
+      pinMsg.textContent = "";
+      pinMsg.className = "msg";
+      pinInput.value = "";
+      pinInput.focus();
+      if (lockoutTimer) { clearInterval(lockoutTimer); lockoutTimer = null; }
+      return;
+    }
+    const s = Math.ceil(ms / 1000);
+    pinMsg.textContent = `Too many tries. Wait ${s}s.`;
+    pinMsg.className = "msg err";
+  };
+  tick();
+  lockoutTimer = setInterval(tick, 250);
+}
+
+async function handleUnlock() {
+  if (lockoutUntil > Date.now()) return;
+  const pin = pinInput.value.trim();
+  if (!/^\d{4,8}$/.test(pin)) {
+    pinMsg.textContent = "PIN must be 4 to 8 digits.";
+    pinMsg.className = "msg err";
+    return;
+  }
+  const s = loadState();
+
+  // First run: save PIN
+  if (!s.pinHash) {
+    s.pinHash = await hashPin(pin);
+    s.entries = s.entries || [];
+    saveState(s);
+    showParent();
+    return;
+  }
+
+  // Subsequent: verify
+  const hashed = await hashPin(pin);
+  if (hashed === s.pinHash) {
+    attempts = 0;
+    showParent();
+  } else {
+    attempts += 1;
+    if (attempts >= MAX_ATTEMPTS) {
+      startLockout();
+    } else {
+      const left = MAX_ATTEMPTS - attempts;
+      pinMsg.textContent = `Wrong PIN. ${left} attempt${left === 1 ? "" : "s"} left.`;
+      pinMsg.className = "msg err";
+    }
+  }
+}
+
+// --- Add credit ------------------------------------------------------------
+function handleAdd(e) {
+  e.preventDefault();
+  const amtStr = $("#amount").value.trim();
+  const note   = $("#note").value.trim();
+  const amt    = Number(amtStr);
+  const addMsg = $("#add-msg");
+  if (!isFinite(amt) || amt <= 0) {
+    addMsg.textContent = "Enter an amount greater than 0.";
+    addMsg.className = "msg err";
+    return;
+  }
+  if (!note) {
+    addMsg.textContent = "Add a short reason.";
+    addMsg.className = "msg err";
+    return;
+  }
+  const s = loadState();
+  s.entries.push({
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
+    ts: new Date().toISOString(),
+    amount: Math.round(amt * 100) / 100,
+    note
+  });
+  saveState(s);
+  $("#add-form").reset();
+  addMsg.textContent = "Added.";
+  addMsg.className = "msg ok";
+  renderParent();
+  setTimeout(() => { addMsg.textContent = ""; addMsg.className = "msg"; }, 1500);
+}
+
+// --- Wire up ---------------------------------------------------------------
+$("#role-kid-btn").addEventListener("click", showKid);
+$("#role-parent-btn").addEventListener("click", showPinScreen);
+$("#back-to-roles").addEventListener("click", showRoles);
+unlockBtn.addEventListener("click", handleUnlock);
+pinInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); handleUnlock(); }
+});
+$("#kid-lock-btn").addEventListener("click", showRoles);
+$("#parent-lock-btn").addEventListener("click", showRoles);
+$("#add-form").addEventListener("submit", handleAdd);
+
+// --- Boot ------------------------------------------------------------------
+(function boot() {
+  showRoles();
+})();
+</script>
+</body>
+</html>
